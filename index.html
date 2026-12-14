@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1416">
+<title>LYCEUM NAVIGATOR · Ліцей ім. А. Волошина</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body class="dark">
+<div class="app">
+<nav class="rail" aria-label="Головне меню">
+  <div class="logo" title="Lyceum Navigator">LN<small>3D</small></div>
+  <div class="rail-menu">
+    <button data-v="nav" class="on" title="Карта" aria-label="Карта">◈</button>
+    <button data-v="info" title="Інформація" aria-label="Інформація">ⓘ</button>
+    <button data-v="assistant" title="ШІ-помічник JARVIS" aria-label="ШІ-помічник">✧</button>
+    <button data-v="settings" title="Налаштування" aria-label="Налаштування">⚙</button>
+  </div>
+  <div class="rail-foot">
+    <button id="geo" title="Визначити місцезнаходження" aria-label="Геолокація">◎</button>
+    <button id="themeBtn" title="Світла / темна тема" aria-label="Тема">◐</button>
+  </div>
+</nav>
+<main class="stage">
+  <div class="mapwrap">
+    <svg id="svg" class="map3d" role="img" aria-label="Ізометрична схема поверху"></svg>
+    <div class="clock glass"><div class="clk-d"><b id="clkDay"></b><span id="clkDate"></span></div><div id="clkTime" class="clk-t"></div><small>ЛІЦЕЙ ІМ. А. ВОЛОШИНА</small></div>
+    <div class="zoom glass"><button id="zin" aria-label="Приблизити">+</button><button id="zout" aria-label="Віддалити">−</button><button id="zrst" aria-label="Скинути вигляд">⟲</button></div>
+    <div class="demo">ДЕМО-СХЕМА · не для евакуації</div>
+    <button id="plot" class="plot"><span class="plot-ic">⇢</span><b>Побудувати маршрут</b></button>
+    <section id="sheet" class="sheet glass" hidden>
+      <div class="sheet-h"><b>Маршрут</b><button id="sheetX" aria-label="Закрити">✕</button></div>
+      <div class="ft"><i class="d a">A</i><input id="qa" list="ls" placeholder="Звідки? (1-01, Сходи 1…)" autocomplete="off"></div>
+      <div class="ft"><i class="d b">B</i><input id="qb" list="ls" placeholder="Куди? (кабінет, зал, вихід)" autocomplete="off"><button id="swap" class="sw" title="Поміняти місцями" aria-label="Поміняти місцями">⇅</button></div>
+      <div class="sheet-a"><button id="go" class="go">ПОБУДУВАТИ →</button><button id="clr" class="ghost">Очистити</button></div>
+      <div id="rmsg" class="rmsg" role="status"></div><ol id="steps" class="steps"></ol>
+    </section>
+    <div id="toast" class="toast glass" hidden role="status"></div>
+  </div>
+  <aside class="panel glass">
+    <div class="p-h"><span class="eyebrow">⌂ ПОВЕРХ</span><button id="here" class="loc">◎ Я тут</button></div>
+    <select id="bsel" aria-label="Корпус"></select>
+    <div id="ftabs" class="ftabs"></div>
+    <div class="p-h2"><span class="eyebrow">◉ <span id="flName"></span></span><button id="photoBtn" class="mini">📷 Фото</button></div>
+    <input id="roomQ" class="search" placeholder="Назва або номер приміщення" aria-label="Пошук приміщення">
+    <div id="floorRooms" class="rooms"></div>
+    <div id="rinfo" class="rinfo" hidden></div>
+  </aside>
+  <section id="overlay" class="overlay glass" hidden>
+    <button id="ovX" class="ov-x" aria-label="Закрити">✕</button>
+    <div id="infoView" hidden><div class="eyebrow">CAMPUS DIRECTORY</div><h2>Інформація</h2>
+      <p class="muted">Демонстраційна схема за фото планів евакуації корпусів А/Б, В, Г, Е. Номери кабінетів, двері та сходи не підтверджені ліцеєм. Офіційні евакуаційні плани ця схема не замінює.</p>
+      <h3>Що потрібно уточнити</h3><ul id="open"></ul><h3>Усі приміщення</h3><input id="flt" class="search" placeholder="Пошук за номером або назвою"><div id="rooms" class="room-list"></div></div>
+    <div id="assistantView" hidden><div class="jarvis-head"><div><div class="eyebrow">AI · J.A.R.V.I.S.</div><h2>JARVIS <span class="jarvis-sub">LYCEUM INTELLIGENCE</span></h2></div><div class="jarvis-state" id="jarvisState"><i></i><span>ПЕРЕВІРКА СИСТЕМИ</span></div></div>
+      <div class="jarvis-orb" id="jarvisOrb"><div class="orb-core">J</div></div>
+      <div class="chat" id="chatLog" aria-live="polite"><div class="chat-msg bot">Систему JARVIS ініціалізовано. Я можу спілкуватися та керувати навігатором. Для справжньої ШІ-моделі потрібен серверний API-ключ.</div></div>
+      <form id="chatForm" class="chat-form"><input id="chatInput" autocomplete="off" maxlength="2000" placeholder="Скажи або напиши команду…" aria-label="Повідомлення"><button class="go" type="submit">→</button></form>
+      <div class="jarvis-controls"><button type="button" id="jarvisMic" class="mini">🎙 Голос</button><button type="button" id="jarvisVoice" class="mini on">🔊 Озвучення</button><button type="button" id="jarvisClear" class="mini">Очистити</button></div>
+      <div class="muted" id="jarvisNote">Підключення до серверу…</div></div>
+    <div id="settingsView" hidden><div class="eyebrow">PERSONALIZATION</div><h2>Налаштування</h2>
+      <div class="setting"><div><b>Тема</b><small>Темна або світла</small></div><select id="theme"><option value="dark">Neon Dark</option><option value="light">Light</option></select></div>
+      <div class="setting"><div><b>Анімація маршруту</b><small>Рухома лінія</small></div><label class="switch"><input type="checkbox" id="motion" checked><span></span></label></div>
+      <h3>QR-код сторінки</h3><p class="muted">Працює після публікації на HTTPS-домені.</p><button id="makeQR" class="mini">Створити QR-код</button><div id="qr" class="qr"></div><div id="qrStatus" class="muted"></div></div>
+  </section>
+  <div id="lightbox" class="lightbox" hidden><button id="lbX" class="ov-x" aria-label="Закрити">✕</button><img id="lbImg" alt=""><div class="lb-bar"><button id="lbPrev" aria-label="Попереднє">←</button><div><b id="lbT"></b><small id="lbD"></small></div><button id="lbNext" aria-label="Наступне">→</button></div></div>
+</main>
+</div>
+<datalist id="ls"></datalist>
+<script src="js/data.js"></script><script src="js/engine.js"></script><script src="js/map.js"></script><script src="js/assistant.js"></script><script src="js/app.js"></script>
+</body></html>
